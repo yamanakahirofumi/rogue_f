@@ -1,10 +1,9 @@
-import { Component, Input, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, ChangeDetectorRef } from '@angular/core';
 
 @Component({
     selector: 'app-status-bar',
     templateUrl: './status-bar.component.html',
     styleUrls: ['./status-bar.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class StatusBarComponent {
