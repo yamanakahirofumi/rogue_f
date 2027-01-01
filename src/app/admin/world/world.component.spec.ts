@@ -1,4 +1,3 @@
-import { ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { WorldComponent } from './world.component';
@@ -10,26 +9,22 @@ describe('WorldComponent', () => {
   let fixture: ComponentFixture<WorldComponent>;
   let response: Subject<any>;
   let access: jasmine.SpyObj<FieldsAccessService>;
-  let cdr: jasmine.SpyObj<ChangeDetectorRef>;
+  let markForCheck: jasmine.Spy;
 
   beforeEach(async () => {
     response = new Subject<any>();
     access = jasmine.createSpyObj('FieldsAccessService', ['getDungeonInfo']);
     access.getDungeonInfo.and.returnValue(response);
-    cdr = jasmine.createSpyObj('ChangeDetectorRef', ['markForCheck']);
-
     await TestBed.configureTestingModule({
       declarations: [WorldComponent],
-      providers: [
-        { provide: FieldsAccessService, useValue: access },
-        { provide: ChangeDetectorRef, useValue: cdr }
-      ]
+      providers: [{ provide: FieldsAccessService, useValue: access }]
     }).compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WorldComponent);
     component = fixture.componentInstance;
+    markForCheck = spyOn(fixture.changeDetectorRef, 'markForCheck');
     fixture.detectChanges();
   });
 
@@ -43,6 +38,6 @@ describe('WorldComponent', () => {
     response.next(data);
 
     expect(component.data).toBe(data);
-    expect(cdr.markForCheck).toHaveBeenCalled();
+    expect(markForCheck).toHaveBeenCalled();
   });
 });
