@@ -3,6 +3,8 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { DungeonComponent } from './dungeon.component';
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
+import { MessageComponent } from '../message/message.component';
+import { StatusBarComponent } from '../status-bar/status-bar.component';
 
 describe('DungeonComponent', () => {
   let component: DungeonComponent;
@@ -10,7 +12,7 @@ describe('DungeonComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-    declarations: [DungeonComponent],
+    declarations: [DungeonComponent, MessageComponent, StatusBarComponent],
     imports: [],
     providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
 })
