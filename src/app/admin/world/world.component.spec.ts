@@ -24,7 +24,7 @@ describe('WorldComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(WorldComponent);
     component = fixture.componentInstance;
-    markForCheck = spyOn(fixture.changeDetectorRef, 'markForCheck');
+    markForCheck = spyOn(component['cdr'], 'markForCheck');
     fixture.detectChanges();
   });
 
