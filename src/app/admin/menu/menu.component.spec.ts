@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { provideRouter } from '@angular/router';
+import { beforeEach, describe, expect, it } from 'vitest';
 
+import { AdminModule } from '../admin.module';
 import { MenuComponent } from './menu.component';
 
 describe('MenuComponent', () => {
@@ -9,8 +11,8 @@ describe('MenuComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ RouterTestingModule ],
-      declarations: [ MenuComponent ]
+      imports: [AdminModule],
+      providers: [provideRouter([])],
     })
     .compileComponents();
   });

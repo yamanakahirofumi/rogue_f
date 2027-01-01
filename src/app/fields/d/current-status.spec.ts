@@ -1,4 +1,5 @@
 import {CurrentStatus} from './current-status';
+import { describe, expect, it } from 'vitest';
 
 describe('CurrentStatus', () => {
   it('should create an instance', () => {

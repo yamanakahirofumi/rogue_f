@@ -1,4 +1,5 @@
 import {PlayerDomain} from './player-domain';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 describe('Player', () => {
   let mockPlayer: Player;
@@ -39,7 +40,7 @@ describe('Player', () => {
     expect(player.getActionGageRecoveryTimes()).toBe(0.25);
   });
 
-  it('should decrease satiety on action', (done) => {
+  it('should decrease satiety on action', () => {
     const player = new PlayerDomain(mockPlayer);
     // Move actionTime back to bypass cooldown
     const p = player as any;
@@ -47,7 +48,6 @@ describe('Player', () => {
 
     player.action();
     expect(player.getSatiety()).toBeCloseTo(99.8, 5);
-    done();
   });
 
   it('should handle natural recovery and starvation', () => {

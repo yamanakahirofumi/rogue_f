@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { provideRouter } from '@angular/router';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { CreateUserComponent } from './create-user.component';
-import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 describe('CreateUserComponent', () => {
   let component: CreateUserComponent;
@@ -12,8 +13,7 @@ describe('CreateUserComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
     declarations: [CreateUserComponent],
-    imports: [RouterTestingModule],
-    providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
+    providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
 })
     .compileComponents();
   });

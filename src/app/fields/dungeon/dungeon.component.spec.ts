@@ -1,10 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { EMPTY } from 'rxjs';
 
+import { AppModule } from '../../app.module';
 import { DungeonComponent } from './dungeon.component';
-import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
-import { MessageComponent } from '../message/message.component';
-import { StatusBarComponent } from '../status-bar/status-bar.component';
+import { SseFieldService } from '../services/sse-field.service';
 
 describe('DungeonComponent', () => {
   let component: DungeonComponent;
@@ -12,10 +14,13 @@ describe('DungeonComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-    declarations: [DungeonComponent, MessageComponent, StatusBarComponent],
-    imports: [],
-    providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
-})
+      imports: [AppModule],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: SseFieldService, useValue: { openGet: () => EMPTY, close: vi.fn() } }
+      ]
+    })
     .compileComponents();
   });
 

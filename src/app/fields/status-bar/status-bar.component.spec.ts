@@ -1,10 +1,15 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { StatusBarComponent } from './status-bar.component';
 
 describe('StatusBarComponent', () => {
   let component: StatusBarComponent;
   let fixture: ComponentFixture<StatusBarComponent>;
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -43,22 +48,23 @@ describe('StatusBarComponent', () => {
     expect(component.currentWidth).toBe(0);
   });
 
-  it('should handle changeFlg reset and animation sequence', fakeAsync(() => {
+  it('should handle changeFlg reset and animation sequence', async () => {
+    vi.useFakeTimers();
     component.maxValue = 100;
     component.value = 80;
 
     component.changeFlg = true;
-    expect(component.changeFlg).toBeTrue();
-    expect(component.isTransitioning).toBeFalse();
+    expect(component.changeFlg).toBe(true);
+    expect(component.isTransitioning).toBe(false);
     expect(component.currentWidth).toBe(0);
 
-    tick(0);
+    await vi.advanceTimersByTimeAsync(0);
     fixture.detectChanges();
 
-    expect(component.isTransitioning).toBeTrue();
+    expect(component.isTransitioning).toBe(true);
     expect(component.currentWidth).toBe(100);
 
     component.onTransitionEnd();
-    expect(component.changeFlg).toBeFalse();
-  }));
+    expect(component.changeFlg).toBe(false);
+  });
 });
