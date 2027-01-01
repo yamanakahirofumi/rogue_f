@@ -14,16 +14,26 @@ GitHub へのプッシュ（Push）またはプルリクエスト（Pull Request
 5. **カバレッジ測定**：テスト実行時にカバレッジレポートを生成します。
 
 ### 設定ファイルの例 (`.github/workflows/ci.yml`)
-以下は、Angular を使用した標準的なワークフロー構成です。
+以下のワークフローで、全ブランチへの Push と Pull Request を対象にビルド・テストを実行します。GitHub Actions 上で ChromeHeadless を動作させるため、Chrome のセットアップとサンドボックス無効の Karma ランチャーを使用します。
+
+`karma.conf.js` には、ワークフローで指定するランチャーを定義します。
+
+```javascript
+customLaunchers: {
+  ChromeHeadlessNoSandbox: {
+    base: 'ChromeHeadless',
+    flags: ['--no-sandbox', '--disable-dev-shm-usage']
+  }
+}
+```
 
 ```yaml
 name: Angular CI
 
-on:
-  push:
-    branches: [ master ]
-  pull_request:
-    branches: [ master ]
+on: [push, pull_request]
+
+permissions:
+  contents: read
 
 jobs:
   build-and-test:
@@ -39,13 +49,20 @@ jobs:
       run: npm ci
     - name: Build
       run: npm run build
+    - name: Set up Chrome
+      uses: browser-actions/setup-chrome@v2
+      id: setup-chrome
     - name: Test
-      run: npm test -- --browsers=ChromeHeadless --watch=false
+      env:
+        CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+      run: npm test -- --browsers=ChromeHeadlessNoSandbox --watch=false --code-coverage
     - name: Upload Coverage
+      if: always()
       uses: actions/upload-artifact@v4
       with:
         name: coverage-report
         path: coverage/
+        if-no-files-found: ignore
 ```
 
 ## 2. CI の目的

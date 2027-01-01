@@ -12,6 +12,12 @@ module.exports = function (config) {
       require('karma-coverage'),
       
     ],
+    customLaunchers: {
+      ChromeHeadlessNoSandbox: {
+        base: 'ChromeHeadless',
+        flags: ['--no-sandbox', '--disable-dev-shm-usage']
+      }
+    },
     client: {
       jasmine: {
         // you can add configuration options for Jasmine here
