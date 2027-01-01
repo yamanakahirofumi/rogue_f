@@ -1,4 +1,4 @@
-import {Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
+import {ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild} from '@angular/core';
 import {PlayerDomain} from "../d/player-domain";
 import {FieldsAccessService} from "../services/fields-access.service";
 import {SseFieldService} from "../services/sse-field.service";
@@ -10,7 +10,6 @@ import {IntervalService} from "../services/interval.service";
     selector: 'app-dungeon',
     templateUrl: './dungeon.component.html',
     styleUrls: ['./dungeon.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class DungeonComponent implements OnInit {
@@ -26,7 +25,8 @@ export class DungeonComponent implements OnInit {
   constructor(private access: FieldsAccessService,
               private sse: SseFieldService,
               private storage: StorageService,
-              private interval: IntervalService) {
+              private interval: IntervalService,
+              private cdr: ChangeDetectorRef) {
     this.fieldMap = [];
   }
 
@@ -36,12 +36,17 @@ export class DungeonComponent implements OnInit {
       .pipe(mergeMap(it => this.access.getPlayerInfo(it)))
       .subscribe(it => {
         this.player = new PlayerDomain(it)
+        this.cdr.markForCheck();
         // 自然回復は10秒(1ティック)ごと
         this.interval.getTimer(10).subscribe(() => {
           this.player.recover();
           this.player.minusSatiety(1); // 10秒ごとに満腹度を 1 減少
           this.statusChangeFlg = true;
-          setTimeout(() => this.statusChangeFlg = false, 100);
+          this.cdr.markForCheck();
+          setTimeout(() => {
+            this.statusChangeFlg = false;
+            this.cdr.markForCheck();
+          }, 100);
         })
       });
     this.comment = '';
@@ -65,11 +70,13 @@ export class DungeonComponent implements OnInit {
       }
       this.fieldMap[it.position.y][i] = it.data[i];
     }
+    this.cdr.markForCheck();
   }
 
   private setDungeonInfo(mapSet: DungeonInfo) {
     this.level = mapSet.level;
     this.dungeon = mapSet.name;
+    this.cdr.markForCheck();
   }
 
   keyupEvent(event: KeyboardEvent) {
