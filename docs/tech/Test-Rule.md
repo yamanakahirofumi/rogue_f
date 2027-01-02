@@ -10,7 +10,7 @@
 3. **Assert (検証)**：結果が期待通りであるかの確認。
 
 ```typescript
-// 例 (Jasmine)
+// 例 (Vitest)
 it('should calculate total correctly', () => {
   // Arrange
   const service = new CalculatorService();
@@ -26,11 +26,11 @@ it('should calculate total correctly', () => {
 ## 2. カバレッジの取得
 本プロジェクトでは、コード網羅率（カバレッジ）を測定し、テストの十分性を確認します。
 
-- **使用ツール**：Karma / Istanbul (Angular CLI 標準)
+- **使用ツール**：Vitest / V8 coverage
 - **目標値**：[品質方針](Quality-Policy.md) を参照
 - **実行方法**：
   ```bash
-  ng test --no-watch --code-coverage
+  npm test -- --watch=false --coverage
   ```
   実行後、`coverage/` ディレクトリにレポートが生成されます。
 

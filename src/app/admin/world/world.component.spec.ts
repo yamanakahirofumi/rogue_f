@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WorldComponent } from './world.component';
 import { FieldsAccessService } from '../../fields/services/fields-access.service';
@@ -8,13 +9,12 @@ describe('WorldComponent', () => {
   let component: WorldComponent;
   let fixture: ComponentFixture<WorldComponent>;
   let response: Subject<any>;
-  let access: jasmine.SpyObj<FieldsAccessService>;
-  let markForCheck: jasmine.Spy;
+  let access: Pick<FieldsAccessService, 'getDungeonInfo'>;
+  let markForCheck: any;
 
   beforeEach(async () => {
     response = new Subject<any>();
-    access = jasmine.createSpyObj('FieldsAccessService', ['getDungeonInfo']);
-    access.getDungeonInfo.and.returnValue(response);
+    access = { getDungeonInfo: vi.fn().mockReturnValue(response) };
     await TestBed.configureTestingModule({
       declarations: [WorldComponent],
       providers: [{ provide: FieldsAccessService, useValue: access }]
@@ -24,7 +24,7 @@ describe('WorldComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(WorldComponent);
     component = fixture.componentInstance;
-    markForCheck = spyOn(component['cdr'], 'markForCheck');
+    markForCheck = vi.spyOn(component['cdr'], 'markForCheck');
     fixture.detectChanges();
   });
 
