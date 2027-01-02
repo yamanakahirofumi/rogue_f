@@ -147,6 +147,19 @@ describe('DungeonComponent', () => {
     expect(component.statusChangeFlg).toBe(false);
   });
 
+  it.each([
+    ['k', 0.5, 1], ['j', 0.5, 1], ['l', 0.5, 1], ['h', 0.5, 1],
+    ['a', 1.0, 2], ['g', 0.5, 0], ['s', 1.2, 1], ['d', 1.2, 1],
+    ['<', 1.0, 0], ['>', 1.0, 0], ['.', 0.5, 0]
+  ])('applies the action timing and stamina cost for %s', (key, baseInterval, staminaCost) => {
+    vi.spyOn(component.player, 'isAction').mockReturnValue(true);
+    const action = vi.spyOn(component.player, 'action');
+
+    component.keyupEvent({key} as KeyboardEvent);
+
+    expect(action).toHaveBeenCalledWith(baseInterval, staminaCost);
+  });
+
   it('does not execute a command while the player is on cooldown', () => {
     vi.spyOn(component.player, 'isAction').mockReturnValue(false);
 
