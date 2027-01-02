@@ -23,4 +23,11 @@ describe('MessageComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('renders the message input value', () => {
+    fixture.componentRef.setInput('message', 'A goblin appears.');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent.trim()).toBe('A goblin appears.');
+  });
 });

@@ -23,4 +23,8 @@ describe('ItemComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('renders the item placeholder', () => {
+    expect(fixture.nativeElement.querySelector('p').textContent.trim()).toBe('item works!');
+  });
 });
