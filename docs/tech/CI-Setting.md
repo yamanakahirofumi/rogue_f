@@ -14,18 +14,7 @@ GitHub へのプッシュ（Push）またはプルリクエスト（Pull Request
 5. **カバレッジ測定**：テスト実行時にカバレッジレポートを生成します。
 
 ### 設定ファイルの例 (`.github/workflows/ci.yml`)
-以下のワークフローで、全ブランチへの Push と Pull Request を対象にビルド・テストを実行します。GitHub Actions 上で ChromeHeadless を動作させるため、Chrome のセットアップとサンドボックス無効の Karma ランチャーを使用します。
-
-`karma.conf.js` には、ワークフローで指定するランチャーを定義します。
-
-```javascript
-customLaunchers: {
-  ChromeHeadlessNoSandbox: {
-    base: 'ChromeHeadless',
-    flags: ['--no-sandbox', '--disable-dev-shm-usage']
-  }
-}
-```
+以下のワークフローで、全ブランチへの Push と Pull Request を対象にビルド・テストを実行します。ユニットテストはVitestで実行し、`--coverage`でカバレッジを測定します。ブラウザーのセットアップは不要です。
 
 ```yaml
 name: Angular CI
@@ -49,13 +38,8 @@ jobs:
       run: npm ci
     - name: Build
       run: npm run build
-    - name: Set up Chrome
-      uses: browser-actions/setup-chrome@v2
-      id: setup-chrome
     - name: Test
-      env:
-        CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
-      run: npm test -- --browsers=ChromeHeadlessNoSandbox --watch=false --code-coverage
+      run: npm test -- --watch=false --coverage
     - name: Upload Coverage
       if: always()
       uses: actions/upload-artifact@v4
@@ -67,6 +51,6 @@ jobs:
 
 ## 2. CI の目的
 - **品質の維持**：常にビルドが通る状態を維持し、意図しない破壊的変更を早期に発見します。
-- **自動テスト**：Jasmine によるユニットテストを自動実行し、ロジックの正しさを検証します。
+- **自動テスト**：Vitest によるユニットテストを自動実行し、ロジックの正しさを検証します。
 - **カバレッジの可視化**：テストの網羅率を測定し、テスト不足の箇所を特定します。
 - **静的解析**：ESLint 等による静的解析を行い、コードの品質と一貫性を保ちます。

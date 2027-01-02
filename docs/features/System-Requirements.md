@@ -28,5 +28,5 @@
     npm install
 
     # テストの実行
-    ./node_modules/.bin/ng test --watch=false --browsers=ChromeHeadless
+    npm test -- --watch=false --coverage
     ```

@@ -10,7 +10,7 @@
 | フレームワーク | Angular | ^22.0.1 | |
 | ランタイム | Node.js | ^20.19.0 \|\| ^22.12.0 \|\| >=24.0.0 | package.json engines指定 (Angular CLI v22推奨: ^22.22.3 \|\| ^24.15.0 \|\| >=26.0.0) |
 | パッケージ管理 | npm | | |
-| テスト | Jasmine | ~5.1.0 | |
-| テスト | Karma | ^6.4.4 | |
+| テスト | Vitest | ^4.1.12 | Angular unit-test builder で実行 |
+| カバレッジ | @vitest/coverage-v8 | ^4.1.12 | V8 ベースのカバレッジ測定 |
 | ビルド | Angular CLI | ^22.0.1 | |
 | ドキュメント | Compodoc | | `npm run doc` で生成 |
