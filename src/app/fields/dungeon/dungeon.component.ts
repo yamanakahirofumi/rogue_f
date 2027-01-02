@@ -3,8 +3,10 @@ import {PlayerDomain} from "../d/player-domain";
 import {FieldsAccessService} from "../services/fields-access.service";
 import {SseFieldService} from "../services/sse-field.service";
 import {StorageService} from "../services/storage.service";
-import {filter, from, mergeMap, mergeMapTo, Observable, of, tap} from "rxjs";
+import {filter, from, mergeMap, mergeMapTo, of, tap} from "rxjs";
 import {IntervalService} from "../services/interval.service";
+import {ActionDefinition, ActionId, createDungeonActions} from './dungeon-actions';
+import {DEFAULT_KEY_BINDINGS, resolveActionId} from './dungeon-key-bindings';
 
 @Component({
     selector: 'app-dungeon',
@@ -21,6 +23,7 @@ export class DungeonComponent implements OnInit {
   level!: number;
   comment!: string;
   @ViewChild('outer') outer!: ElementRef;
+  private readonly actions: Record<ActionId, ActionDefinition>;
 
   constructor(private access: FieldsAccessService,
               private sse: SseFieldService,
@@ -28,6 +31,7 @@ export class DungeonComponent implements OnInit {
               private interval: IntervalService,
               private cdr: ChangeDetectorRef) {
     this.fieldMap = [];
+    this.actions = createDungeonActions(access);
   }
 
   ngOnInit(): void {
@@ -80,86 +84,29 @@ export class DungeonComponent implements OnInit {
   }
 
   keyupEvent(event: KeyboardEvent) {
-    const actionConfig = this.getActionConfig(event.key);
-    if (!actionConfig) return;
+    const actionId = resolveActionId(event.key, DEFAULT_KEY_BINDINGS);
+    if (!actionId) return;
+    const action = this.actions[actionId];
 
-    from([event.key]).pipe(
+    from([actionId]).pipe(
       filter(() => this.player.isAction()),
       tap(() => {
-        this.player.action(actionConfig.baseInterval, actionConfig.staminaCost);
+        this.player.action(action.baseInterval, action.staminaCost);
         this.statusChangeFlg = true;
       }),
-      mergeMap(it => this.execKeyEvent(it)),
+      mergeMap(() => action.execute(this.player.getId()).pipe(
+        tap(result => {
+          if (actionId === 'pickUp') {
+            this.comment = this.pickupComment(result as PickUpResult);
+          }
+        })
+      )),
       mergeMapTo(this.access.get(this.player.getId())),
       mergeMap(from)
     ).subscribe(it => {
       this.setField(it);
       this.statusChangeFlg = false
     });
-  }
-
-  private getActionConfig(key: string): { baseInterval: number, staminaCost: number } | null {
-    switch (key) {
-      case 'k': case '8': case 'ArrowUp':
-      case 'j': case '2': case 'ArrowDown':
-      case 'l': case '6': case 'ArrowRight':
-      case 'h': case '4': case 'ArrowLeft':
-        return { baseInterval: 0.5, staminaCost: 1 };
-      case 'a':
-        return { baseInterval: 1.0, staminaCost: 2 };
-      case 'g':
-        return { baseInterval: 0.5, staminaCost: 0 };
-      case 's':
-      case 'd':
-        return { baseInterval: 1.2, staminaCost: 1 };
-      case '<':
-      case '>':
-        return { baseInterval: 1.0, staminaCost: 0 };
-      case '.':
-        return { baseInterval: 0.5, staminaCost: 0 };
-      default:
-        return null;
-    }
-  }
-
-  private execKeyEvent(key: string): Observable<any> {
-    switch (key) {
-      case 'k':
-      case '8':
-      case 'ArrowUp':
-        return this.access.top(this.player.getId());
-      case 'j':
-      case '2':
-      case 'ArrowDown':
-        return this.access.down(this.player.getId());
-      case 'l':
-      case '6':
-      case 'ArrowRight':
-        return this.access.right(this.player.getId());
-      case 'h':
-      case '4':
-      case 'ArrowLeft':
-        return this.access.left(this.player.getId());
-      case 'a':
-        return this.access.attack(this.player.getId());
-      case 'g':
-        return this.access.pickUp(this.player.getId())
-          .pipe(tap(it => {
-            this.comment = this.pickupComment(it);
-          }));
-      case 's':
-        return this.access.search(this.player.getId());
-      case 'd':
-        return this.access.disarm(this.player.getId());
-      case '<':
-        return this.access.upStairs(this.player.getId());
-      case '>':
-        return this.access.downStairs(this.player.getId());
-      case '.':
-        return this.access.wait(this.player.getId());
-      default:
-        return of('a');
-    }
   }
 
   private pickupComment(resultSet: PickUpResult): string {
